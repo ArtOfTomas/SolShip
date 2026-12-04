@@ -39,10 +39,8 @@ export async function GET(request: Request): Promise<Response> {
     )
   }
 
-  const encodedAddresses = addresses
-    .map((address) => encodeURIComponent(address))
-    .join(',')
-  const upstreamUrl = `${COINGECKO_BASE_URL}/${encodedAddresses}?include=top_pools`
+  const cleanAddresses = addresses.join(',')
+  const upstreamUrl = `${COINGECKO_BASE_URL}/${encodeURIComponent(cleanAddresses)}?include=top_pools`
 
   let upstreamResponse: Response
   try {
@@ -59,6 +57,7 @@ export async function GET(request: Request): Promise<Response> {
     return Response.json(
       {
         error: 'Failed to reach CoinGecko API.',
+        upstreamUrl,
         details: message,
       },
       {
@@ -89,6 +88,7 @@ export async function GET(request: Request): Promise<Response> {
       {
         error: `CoinGecko API request failed with status ${upstreamResponse.status}.`,
         status: upstreamResponse.status,
+        upstreamUrl,
         details,
       },
       {
