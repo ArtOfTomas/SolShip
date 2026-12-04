@@ -1,0 +1,153 @@
+[
+  {
+    "id": "jupiter",
+    "name": "Jupiter",
+    "tagline": "Solana's flagship liquidity aggregator, perpetuals exchange, and routing engine.",
+    "categories": ["DeFi"],
+    "stage": "Scale · Post-TGE",
+    "tokenAddress": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "githubOrg": "jup-ag",
+    "githubMainRepo": "jup-ag/jupiter-quote-api-node",
+    "links": {
+      "website": "https://jup.ag",
+      "x": "https://x.com/JupiterExchange",
+      "github": "https://github.com/jup-ag",
+      "docs": "https://station.jup.ag/docs"
+    },
+    "founders": [
+      {
+        "name": "Meow",
+        "role": "Co-Founder",
+        "handle": "@weremeow",
+        "verified": true,
+        "bio": "Co-founder of Jupiter and Meteora; architect of Solana's DeFi liquidity coordination stack.",
+        "trackRecord": [
+          "Co-founded Meteora (DLMM liquidity)",
+          "Early contributor to WBTC & Handshake",
+          "Scaled JUP to billions in weekly routed volume"
+        ]
+      },
+      {
+        "name": "Siong Ong",
+        "role": "Co-Founder",
+        "handle": "@sssionggg",
+        "verified": true,
+        "bio": "Systems and product co-founder overseeing Jupiter's routing infrastructure and execution APIs.",
+        "trackRecord": [
+          "Co-founder at Raccoons / Jupiter core engineering",
+          "Led Metis routing & Ultra API execution rollouts"
+        ]
+      }
+    ],
+    "shippingDigest": {
+      "status": "High Velocity",
+      "cadenceLabel": "48 commits · 30d",
+      "lastShippedAt": "14h ago",
+      "summary": "Shipped latency reductions across Ultra quote routing, expanded dynamic slippage protection for volatile Solana pools, and published updated TypeScript SDK bindings for v6 swap instructions.",
+      "highlights": [
+        "Optimized multi-hop route simulation in quote API, trimming p95 quote latency by ~18%.",
+        "Added automatic priority-fee estimation hooks for congested mainnet slots.",
+        "Released updated Token-2022 transfer-fee handling across aggregator instruction builders."
+      ],
+      "commits30d": 48,
+      "releases30d": 5
+    }
+  },
+  {
+    "id": "wrapped-sol",
+    "name": "Wrapped SOL",
+    "tagline": "Canonical SPL-wrapped native Solana asset (placeholder live feed benchmark row).",
+    "categories": ["DeFi", "Seeker"],
+    "stage": "Core Infrastructure · Test Row",
+    "tokenAddress": "So11111111111111111111111111111111111111112",
+    "githubOrg": "solana-program",
+    "githubMainRepo": "solana-program/token",
+    "links": {
+      "website": "https://solana.com",
+      "x": "https://x.com/solana",
+      "github": "https://github.com/solana-program",
+      "docs": "https://spl.solana.com/token"
+    },
+    "founders": [
+      {
+        "name": "Anatoly Yakovenko",
+        "role": "Co-Founder, Solana Labs",
+        "handle": "@aeyakovenko",
+        "verified": true,
+        "bio": "Creator of Proof of History and co-founder of Solana; previously distributed systems engineer at Qualcomm and Dropbox.",
+        "trackRecord": [
+          "Former Staff Engineer at Qualcomm (BREW / OS)",
+          "Distributed systems at Mesosphere & Dropbox",
+          "Authored the Solana whitepaper & runtime architecture"
+        ]
+      },
+      {
+        "name": "Raj Gokal",
+        "role": "Co-Founder, Solana Labs",
+        "handle": "@rajgokal",
+        "verified": true,
+        "bio": "Co-founder driving ecosystem growth, Solana Mobile (Seeker), and developer adoption.",
+        "trackRecord": [
+          "Co-founded Sano (medical wearables)",
+          "Former Product Director at Omada Health",
+          "Principal at General Catalyst"
+        ]
+      }
+    ],
+    "shippingDigest": {
+      "status": "Active",
+      "cadenceLabel": "29 commits · 30d",
+      "lastShippedAt": "2d ago",
+      "summary": "Continued SPL Token & Token-2022 runtime maintenance, improved zero-copy serialization benchmarks, and refined mobile wallet adapter compatibility for Seeker dApps.",
+      "highlights": [
+        "Hardened sync_native edge-case tests for wrapped SOL account closures.",
+        "Published updated Rust crate releases for spl-token-interface and client bindings.",
+        "Expanded mobile deep-link transaction signing examples for Seeker hardware."
+      ],
+      "commits30d": 29,
+      "releases30d": 3
+    }
+  },
+  {
+    "id": "orynth",
+    "name": "Orynth",
+    "tagline": "Autonomous AI agent workspace and verifiable build launcher for Solana-native web apps.",
+    "categories": ["AI", "ANZ"],
+    "stage": "Pre-Token · Early Access",
+    "tokenAddress": null,
+    "githubOrg": "orynth-ai",
+    "githubMainRepo": "orynth-ai/orynth-runtime",
+    "links": {
+      "website": "https://orynth.dev",
+      "x": "https://x.com/orynthai",
+      "github": "https://github.com/orynth-ai"
+    },
+    "founders": [
+      {
+        "name": "Orynth Core Team",
+        "role": "Founding Engineers",
+        "handle": "@orynthai",
+        "verified": false,
+        "bio": "ANZ-rooted AI infrastructure and Solana tooling builders focused on zero-friction onchain app deployment.",
+        "trackRecord": [
+          "Previously shipped developer tooling & LLM agent sandboxes",
+          "Active contributors in APAC / ANZ Solana builder cohorts",
+          "Profile pending onchain founder verification"
+        ]
+      }
+    ],
+    "shippingDigest": {
+      "status": "Early Build",
+      "cadenceLabel": "19 commits · 30d",
+      "lastShippedAt": "3d ago",
+      "summary": "Iterating on deterministic sandbox builds, one-click Solana wallet scaffolding, and automated deployment pipelines before any token launch.",
+      "highlights": [
+        "Added template generators for React + Solana Wallet Adapter starter repos.",
+        "Shipped streaming build logs and automatic TypeScript error recovery loops.",
+        "Prepared pluggable telemetry hooks for future onchain program verification."
+      ],
+      "commits30d": 19,
+      "releases30d": 2
+    }
+  }
+]
