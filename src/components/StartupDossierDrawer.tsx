@@ -94,6 +94,7 @@ export function StartupDossierDrawer({
   onClose,
 }: StartupDossierDrawerProps) {
   const [copiedAddress, setCopiedAddress] = useState(false)
+  const [isShippyOpen, setIsShippyOpen] = useState(false)
   const [showClaimForm, setShowClaimForm] = useState(false)
   const [claimHandle, setClaimHandle] = useState('')
   const [claimSubmitted, setClaimSubmitted] = useState(false)
@@ -265,6 +266,15 @@ export function StartupDossierDrawer({
                   Solscan
                 </a>
               )}
+              <button
+                type="button"
+                onClick={() => setIsShippyOpen((prev) => !prev)}
+                aria-expanded={isShippyOpen}
+                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500 px-2.5 py-1 text-xs font-semibold text-zinc-950 shadow-[0_0_16px_rgba(16,185,129,0.35)] transition hover:bg-emerald-400 hover:shadow-[0_0_20px_rgba(52,211,153,0.45)]"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Ask Shippy</span>
+              </button>
             </div>
           </div>
 
@@ -277,6 +287,25 @@ export function StartupDossierDrawer({
             <X className="h-4 w-4" />
           </button>
         </header>
+
+        {/* Pinned toggleable Ask Shippy panel (hidden by default) */}
+        <div
+          className={
+            isShippyOpen
+              ? 'max-h-[55vh] shrink-0 overflow-y-auto border-b border-emerald-500/25 bg-zinc-950/95 px-6 py-4 shadow-lg'
+              : 'hidden'
+          }
+        >
+          <AskShippyCard
+            startup={startup}
+            marketData={marketData}
+            holdersData={
+              holdersState?.status === 'success' ? holdersState.data : undefined
+            }
+            githubData={githubActivity}
+            onClose={() => setIsShippyOpen(false)}
+          />
+        </div>
 
         {/* Scrollable body */}
         <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
@@ -622,17 +651,7 @@ export function StartupDossierDrawer({
             )}
           </section>
 
-          {/* Card 3: Ask Shippy · Live Diligence AI */}
-          <AskShippyCard
-            startup={startup}
-            marketData={marketData}
-            holdersData={
-              holdersState?.status === 'success' ? holdersState.data : undefined
-            }
-            githubData={githubActivity}
-          />
-
-          {/* Card 4: AI 'What Actually Shipped' Digest */}
+          {/* Card 3: AI 'What Actually Shipped' Digest */}
           <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">

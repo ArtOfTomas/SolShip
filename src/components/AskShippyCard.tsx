@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AlertCircle, Bot, Loader2, Send, Sparkles } from 'lucide-react'
+import { AlertCircle, Bot, Loader2, Send, Sparkles, X } from 'lucide-react'
 import { askShippy, type ShippyPromptType } from '../lib/shippy'
 import type {
   GitHubOrgActivity,
@@ -13,6 +13,7 @@ interface AskShippyCardProps {
   marketData?: LiveTokenMarketData
   holdersData?: TokenHoldersData
   githubData?: GitHubOrgActivity
+  onClose?: () => void
 }
 
 const PRESET_PROMPTS: Array<{
@@ -52,6 +53,7 @@ export function AskShippyCard({
   marketData,
   holdersData,
   githubData,
+  onClose,
 }: AskShippyCardProps) {
   const [question, setQuestion] = useState('')
   const [activePromptLabel, setActivePromptLabel] = useState<string | null>(
@@ -141,9 +143,22 @@ export function AskShippyCard({
           </h3>
         </div>
 
-        <div className="flex items-center gap-1 font-mono text-[10px] text-zinc-500">
-          <Sparkles className="h-3 w-3 text-emerald-400/80" />
-          <span>Onchain + GitHub</span>
+        <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-1 font-mono text-[10px] text-zinc-500 sm:flex">
+            <Sparkles className="h-3 w-3 text-emerald-400/80" />
+            <span>Onchain + GitHub</span>
+          </div>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Ask Shippy panel"
+              className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-950 px-1.5 py-1 text-[11px] text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-100"
+            >
+              <X className="h-3 w-3" />
+              <span>Close</span>
+            </button>
+          )}
         </div>
       </div>
 
