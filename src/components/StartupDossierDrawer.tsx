@@ -35,6 +35,7 @@ import type {
   Startup,
   TokenHoldersCacheEntry,
 } from '../types/startup'
+import { AskShippyCard } from './AskShippyCard'
 import { DivergenceBadge } from './DivergenceBadge'
 
 interface StartupDossierDrawerProps {
@@ -621,7 +622,17 @@ export function StartupDossierDrawer({
             )}
           </section>
 
-          {/* Card 3: AI 'What Actually Shipped' Digest */}
+          {/* Card 3: Ask Shippy · Live Diligence AI */}
+          <AskShippyCard
+            startup={startup}
+            marketData={marketData}
+            holdersData={
+              holdersState?.status === 'success' ? holdersState.data : undefined
+            }
+            githubData={githubActivity}
+          />
+
+          {/* Card 4: AI 'What Actually Shipped' Digest */}
           <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
