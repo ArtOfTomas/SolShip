@@ -16,7 +16,7 @@ const SIGNAL_STYLES: Record<
   DivergenceSignalKind,
   { badge: string; icon: typeof Radar }
 > = {
-  'shipping-under-radar': {
+  'active-low-cap': {
     badge:
       'border-cyan-500/30 bg-gradient-to-r from-emerald-500/15 to-cyan-500/15 text-cyan-300',
     icon: Radar,
@@ -48,7 +48,7 @@ export function DivergenceBadge({
   return (
     <span
       title={signal.description}
-      className={`inline-flex items-center gap-1.5 rounded-full border font-medium whitespace-nowrap ${badge} ${
+      className={`inline-flex cursor-help items-center gap-1.5 rounded-full border font-medium whitespace-nowrap ${badge} ${
         compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]'
       }`}
     >

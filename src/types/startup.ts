@@ -182,7 +182,7 @@ export interface GitHubOrgActivity {
 }
 
 export type DivergenceSignalKind =
-  | 'shipping-under-radar'
+  | 'active-low-cap'
   | 'active-and-liquid'
   | 'ghost-repo'
   | 'unverified-repo'

@@ -174,7 +174,8 @@ export function computeDivergenceSignal({
     return {
       kind: 'unverified-repo',
       label: 'Unverified Repo',
-      description: 'No public GitHub organization is currently verified.',
+      description:
+        'Unverified Repo: No public GitHub organization linked or indexed.',
     }
   }
 
@@ -191,10 +192,10 @@ export function computeDivergenceSignal({
   if (commits30d >= 5 || pushedWithin14Days) {
     if (!hasLiveToken || fdvUsd === null || fdvUsd < TEN_MILLION_USD) {
       return {
-        kind: 'shipping-under-radar',
-        label: 'Shipping Under Radar',
+        kind: 'active-low-cap',
+        label: 'Active · Low Cap',
         description:
-          'Active recent GitHub pushes or commit velocity relative to pre-token or sub-$10M FDV valuation.',
+          'Active · Low Cap: Active public GitHub commits (5+ in 30d or pushed within 14d) with <$10M FDV or pre-token.',
       }
     }
 
@@ -202,7 +203,7 @@ export function computeDivergenceSignal({
       kind: 'active-and-liquid',
       label: 'Active & Liquid',
       description:
-        'Active public GitHub shipping velocity paired with >=$10M FDV market liquidity.',
+        'Active & Liquid: Active public GitHub commits (5+ in 30d or pushed within 14d) with >=$10M FDV.',
     }
   }
 
@@ -211,7 +212,7 @@ export function computeDivergenceSignal({
       kind: 'ghost-repo',
       label: 'Ghost Repo',
       description:
-        'Live token trading onchain with 0 public commits in 30 days and no recent pushes.',
+        'Ghost Repo: Live token onchain with 0 public commits in 30d and no GitHub pushes within 14d.',
     }
   }
 
@@ -219,6 +220,6 @@ export function computeDivergenceSignal({
     kind: 'low-velocity',
     label: 'Quiet Build',
     description:
-      'Public GitHub org linked with light commit activity over the last 30 days.',
+      'Quiet Build: Linked public GitHub org with light commit activity (1–4 commits in 30d) and no pushes within 14d.',
   }
 }

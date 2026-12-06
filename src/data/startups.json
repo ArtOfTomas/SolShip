@@ -54,19 +54,18 @@
     }
   },
   {
-    "id": "drift-protocol",
-    "name": "Drift Protocol",
-    "tagline": "Sydney-rooted decentralized perpetuals and spot exchange built on Solana.",
+    "id": "velocity",
+    "name": "Velocity (ex-Drift)",
+    "tagline": "Rebuilt Solana perpetuals DEX (formerly Drift Protocol) with Sydney roots.",
     "categories": ["ANZ", "DeFi"],
     "stage": "Scale · Post-TGE",
     "tokenAddress": "DriFtupJYLTosbwoN8koMbEYSx54aFAVLddWsbksjwg7",
-    "githubOrg": "drift-labs",
-    "githubMainRepo": "drift-labs/protocol-v2",
+    "githubOrg": "velocity-exchange",
+    "githubMainRepo": "velocity-exchange/protocol-v2",
     "links": {
-      "website": "https://www.drift.trade",
+      "website": "https://velocity.exchange",
       "x": "https://x.com/DriftProtocol",
-      "github": "https://github.com/drift-labs",
-      "docs": "https://docs.drift.trade"
+      "github": "https://github.com/velocity-exchange"
     },
     "founders": [
       {
@@ -74,10 +73,10 @@
         "role": "Co-Founder",
         "handle": "@cindyleowtt",
         "verified": true,
-        "bio": "Co-founder of Drift Protocol; previously worked in quantitative trading and DeFi product architecture in Sydney.",
+        "bio": "Co-founder of Velocity (formerly Drift Protocol); previously worked in quantitative trading and DeFi product architecture in Sydney.",
         "trackRecord": [
           "Scaled Drift to a leading Solana perpetuals & spot venue",
-          "Launched BET prediction markets & cross-margin vaults",
+          "Rebuilt next-gen Solana perpetuals infrastructure as Velocity",
           "Backed by Multicoin Capital & Polychain"
         ]
       },
@@ -85,7 +84,7 @@
         "name": "David Lu",
         "role": "Co-Founder",
         "verified": true,
-        "bio": "Protocol co-founder leading Drift's onchain clearinghouse, risk engine, and keeper infrastructure.",
+        "bio": "Protocol co-founder leading Velocity's onchain clearinghouse, risk engine, and keeper infrastructure.",
         "trackRecord": [
           "Architected Drift v2 JIT liquidity & DLOB matching engine",
           "Designed multi-collateral cross-margin risk controls on Solana"
@@ -96,11 +95,11 @@
       "status": "High Velocity",
       "cadenceLabel": "64 commits · 30d",
       "lastShippedAt": "9h ago",
-      "summary": "Expanded Drift v2 perpetual market margin parameters, tightened keeper auction fill latency, and shipped SDK updates for Swift gasless signed-order execution.",
+      "summary": "Rebuilding and expanding perpetual market margin architecture, tightening keeper auction fill latency, and shipping SDK updates for fast signed-order execution.",
       "highlights": [
-        "Refined Swift order routing and keeper fill verification for sub-second execution.",
-        "Updated cross-margin oracle guardrails and high-leverage perp market configs.",
-        "Published new Drift TypeScript SDK releases with improved WebSocket orderbook recovery."
+        "Refined low-latency order routing and keeper fill verification for sub-second execution.",
+        "Updated cross-margin oracle guardrails and perpetual market risk parameters.",
+        "Published updated TypeScript SDK releases with improved WebSocket orderbook recovery."
       ],
       "commits30d": 64,
       "releases30d": 6
