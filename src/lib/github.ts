@@ -2,10 +2,31 @@ import type {
   DivergenceSignal,
   GitHubOrgActivity,
   LiveTokenMarketData,
+  ShippingStatus,
   Startup,
 } from '../types/startup'
 
 const TEN_MILLION_USD = 10_000_000
+const MS_PER_DAY = 24 * 60 * 60 * 1000
+
+function getDaysSinceIso(isoDate: string | null | undefined): number | null {
+  if (!isoDate) {
+    return null
+  }
+  const timestamp = Date.parse(isoDate)
+  if (!Number.isFinite(timestamp)) {
+    return null
+  }
+  return Math.max(0, (Date.now() - timestamp) / MS_PER_DAY)
+}
+
+export function isWithinDays(
+  isoDate: string | null | undefined,
+  days: number,
+): boolean {
+  const elapsedDays = getDaysSinceIso(isoDate)
+  return elapsedDays !== null && elapsedDays <= days
+}
 
 export async function fetchGitHubActivity(
   orgs: string[],
@@ -107,6 +128,37 @@ export function formatLiveCommitCadence(
   }
 }
 
+export function computeLiveShippingStatus(
+  startup: Startup,
+  githubActivity?: GitHubOrgActivity,
+): ShippingStatus {
+  const hasGithubOrg = Boolean(startup.githubOrg?.trim())
+  if (!hasGithubOrg || !githubActivity || githubActivity.status !== 'ok') {
+    return startup.shippingDigest.status
+  }
+
+  if (githubActivity.commits30d >= 10) {
+    return 'High Velocity'
+  }
+
+  if (
+    githubActivity.commits30d >= 1 ||
+    isWithinDays(githubActivity.lastPushAt, 14)
+  ) {
+    return 'Active'
+  }
+
+  const daysSincePush = getDaysSinceIso(githubActivity.lastPushAt)
+  if (
+    githubActivity.commits30d === 0 &&
+    (daysSincePush === null || daysSincePush > 30)
+  ) {
+    return 'Quiet / Private'
+  }
+
+  return 'Quiet / Private'
+}
+
 export function computeDivergenceSignal({
   startup,
   marketData,
@@ -126,21 +178,23 @@ export function computeDivergenceSignal({
     }
   }
 
-  const commits30d =
-    githubActivity?.status === 'ok'
-      ? githubActivity.commits30d
-      : startup.shippingDigest.commits30d
+  const hasLiveGithub = githubActivity?.status === 'ok'
+  const commits30d = hasLiveGithub
+    ? githubActivity.commits30d
+    : startup.shippingDigest.commits30d
+  const pushedWithin14Days =
+    hasLiveGithub && isWithinDays(githubActivity.lastPushAt, 14)
 
   const hasLiveToken = Boolean(startup.tokenAddress)
   const fdvUsd = marketData?.fdvUsd ?? null
 
-  if (commits30d >= 5) {
+  if (commits30d >= 5 || pushedWithin14Days) {
     if (!hasLiveToken || fdvUsd === null || fdvUsd < TEN_MILLION_USD) {
       return {
         kind: 'shipping-under-radar',
         label: 'Shipping Under Radar',
         description:
-          'High recent GitHub commit velocity relative to pre-token or sub-$10M FDV valuation.',
+          'Active recent GitHub pushes or commit velocity relative to pre-token or sub-$10M FDV valuation.',
       }
     }
 
@@ -148,16 +202,16 @@ export function computeDivergenceSignal({
       kind: 'active-and-liquid',
       label: 'Active & Liquid',
       description:
-        'Sustained public engineering velocity paired with >=$10M FDV market liquidity.',
+        'Active public GitHub shipping velocity paired with >=$10M FDV market liquidity.',
     }
   }
 
-  if (commits30d === 0 && hasLiveToken) {
+  if (commits30d === 0 && hasLiveToken && !pushedWithin14Days) {
     return {
       kind: 'ghost-repo',
       label: 'Ghost Repo',
       description:
-        'Live token trading onchain with 0 public commits recorded in the last 30 days.',
+        'Live token trading onchain with 0 public commits in 30 days and no recent pushes.',
     }
   }
 

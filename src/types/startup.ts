@@ -2,7 +2,11 @@ export type StartupCategory = 'ANZ' | 'Seeker' | 'DeFi' | 'AI'
 
 export type FilterCategory = 'All' | StartupCategory
 
-export type ShippingStatus = 'High Velocity' | 'Active' | 'Early Build'
+export type ShippingStatus =
+  | 'High Velocity'
+  | 'Active'
+  | 'Early Build'
+  | 'Quiet / Private'
 
 export interface StartupLinks {
   website?: string

@@ -15,6 +15,7 @@ import {
 } from '../lib/coingecko'
 import {
   computeDivergenceSignal,
+  computeLiveShippingStatus,
   formatLiveCommitCadence,
 } from '../lib/github'
 import type {
@@ -60,6 +61,10 @@ const SHIPPING_STATUS_STYLES: Record<
   'Early Build': {
     badge: 'border-zinc-700 bg-zinc-900 text-zinc-300',
     dot: 'bg-zinc-400',
+  },
+  'Quiet / Private': {
+    badge: 'border-zinc-800 bg-zinc-900/90 text-zinc-400',
+    dot: 'bg-zinc-500',
   },
 }
 
@@ -183,8 +188,11 @@ export function DiscoveryTable({
               const change = token?.priceChange24h ?? null
               const isPositive = change !== null && change > 0
               const isNegative = change !== null && change < 0
-              const statusStyle =
-                SHIPPING_STATUS_STYLES[startup.shippingDigest.status]
+              const liveShippingStatus = computeLiveShippingStatus(
+                startup,
+                orgActivity,
+              )
+              const statusStyle = SHIPPING_STATUS_STYLES[liveShippingStatus]
 
               return (
                 <tr
@@ -347,14 +355,18 @@ export function DiscoveryTable({
                   {/* Shipping Status column */}
                   <td className={`px-4 py-4 align-middle ${cellBorderClass}`}>
                     <div className="flex flex-col items-start gap-1.5">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${statusStyle.badge}`}
-                      >
+                      {isLoadingGithub && startup.githubOrg ? (
+                        <div className="h-5 w-24 animate-pulse rounded-full bg-zinc-800/80" />
+                      ) : (
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}
-                        />
-                        {startup.shippingDigest.status}
-                      </span>
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${statusStyle.badge}`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}
+                          />
+                          {liveShippingStatus}
+                        </span>
+                      )}
                       {isLoadingGithub && startup.githubOrg ? (
                         <div className="h-3.5 w-28 animate-pulse rounded bg-zinc-800/80" />
                       ) : (
