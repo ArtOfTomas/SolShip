@@ -9,6 +9,8 @@ import {
   GitCommitHorizontal,
   Globe,
   Layers,
+  PieChart,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   Tag,
@@ -23,14 +25,50 @@ import {
   formatUsdPrice,
   shortenAddress,
 } from '../lib/coingecko'
-import type { LiveTokenMarketData, Startup } from '../types/startup'
+import type {
+  LiveTokenMarketData,
+  Startup,
+  TokenHoldersCacheEntry,
+} from '../types/startup'
 
 interface StartupDossierDrawerProps {
   startup: Startup | null
   marketData?: LiveTokenMarketData
   isLoadingMarket: boolean
   marketError: string | null
+  holdersState?: TokenHoldersCacheEntry
+  onRetryHolders?: () => void
   onClose: () => void
+}
+
+function getConcentrationMeta(top10Pct: number): {
+  label: string
+  badgeClass: string
+  barClass: string
+  textClass: string
+} {
+  if (top10Pct < 30) {
+    return {
+      label: 'Distributed',
+      badgeClass: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300',
+      barClass: 'bg-emerald-400',
+      textClass: 'text-emerald-400',
+    }
+  }
+  if (top10Pct <= 60) {
+    return {
+      label: 'Moderate Concentration',
+      badgeClass: 'border-amber-500/25 bg-amber-500/10 text-amber-300',
+      barClass: 'bg-amber-400',
+      textClass: 'text-amber-400',
+    }
+  }
+  return {
+    label: 'High Whale Concentration',
+    badgeClass: 'border-rose-500/25 bg-rose-500/10 text-rose-300',
+    barClass: 'bg-rose-400',
+    textClass: 'text-rose-400',
+  }
 }
 
 export function StartupDossierDrawer({
@@ -38,6 +76,8 @@ export function StartupDossierDrawer({
   marketData,
   isLoadingMarket,
   marketError,
+  holdersState,
+  onRetryHolders,
   onClose,
 }: StartupDossierDrawerProps) {
   const [copiedAddress, setCopiedAddress] = useState(false)
@@ -338,7 +378,212 @@ export function StartupDossierDrawer({
             )}
           </section>
 
-          {/* Card 2: AI 'What Actually Shipped' Digest */}
+          {/* Card 2: Whale Concentration (Top 10 Holders) */}
+          <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <PieChart className="h-4 w-4 text-zinc-300" />
+                <h3 className="text-xs font-semibold tracking-wider text-zinc-200 uppercase">
+                  Whale Concentration (Top 10 Holders)
+                </h3>
+              </div>
+
+              {hasToken &&
+                holdersState?.status === 'success' &&
+                holdersState.data.holders.length > 0 && (
+                  <span
+                    className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+                      getConcentrationMeta(
+                        holdersState.data.top10ConcentrationPct,
+                      ).badgeClass
+                    }`}
+                  >
+                    {
+                      getConcentrationMeta(
+                        holdersState.data.top10ConcentrationPct,
+                      ).label
+                    }
+                  </span>
+                )}
+            </div>
+
+            {!hasToken ? (
+              <div className="mt-3 rounded-lg border border-dashed border-zinc-800 bg-zinc-950/70 p-4">
+                <p className="text-sm font-medium text-zinc-300">
+                  Pre-Token / No Onchain Holders
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                  Top-holder concentration diligence will appear automatically
+                  once {startup.name} links a live Solana SPL token mint.
+                </p>
+              </div>
+            ) : !holdersState || holdersState.status === 'loading' ? (
+              <div className="mt-3 space-y-3">
+                <div className="rounded-lg border border-zinc-800/80 bg-zinc-950 p-3.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="h-7 w-24 animate-pulse rounded bg-zinc-800" />
+                    <div className="h-4 w-28 animate-pulse rounded bg-zinc-800/70" />
+                  </div>
+                  <div className="mt-3 h-2 w-full animate-pulse rounded-full bg-zinc-800" />
+                </div>
+                <div className="space-y-2 rounded-lg border border-zinc-800/80 bg-zinc-950 p-3">
+                  {Array.from({ length: 5 }).map((_, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-between gap-3 py-1"
+                    >
+                      <div className="h-3.5 w-36 animate-pulse rounded bg-zinc-800" />
+                      <div className="h-3.5 w-14 animate-pulse rounded bg-zinc-800/70" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : holdersState.status === 'error' ? (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-zinc-950/80 p-3.5 text-xs text-zinc-400">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-zinc-300">
+                    Top holder data unavailable
+                  </p>
+                  <p className="mt-1 text-zinc-500">{holdersState.error}</p>
+                </div>
+                {onRetryHolders && (
+                  <button
+                    type="button"
+                    onClick={onRetryHolders}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-800"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    Retry
+                  </button>
+                )}
+              </div>
+            ) : holdersState.data.holders.length === 0 ? (
+              <div className="mt-3 rounded-lg border border-zinc-800 bg-zinc-950/80 p-3.5 text-xs text-zinc-400">
+                <p className="font-medium text-zinc-300">
+                  No top holder distribution indexed yet
+                </p>
+                <p className="mt-1 text-zinc-500">
+                  CoinGecko Analyst+ has not indexed holder rankings for this
+                  Solana mint address yet.
+                </p>
+              </div>
+            ) : (
+              (() => {
+                const { holders, top10ConcentrationPct } = holdersState.data
+                const meta = getConcentrationMeta(top10ConcentrationPct)
+                const clampedPct = Math.min(
+                  100,
+                  Math.max(0, top10ConcentrationPct),
+                )
+                const top5Holders = holders.slice(0, 5)
+
+                return (
+                  <div className="mt-3 space-y-3">
+                    {/* Metric + horizontal progress bar */}
+                    <div className="rounded-lg border border-zinc-800/80 bg-zinc-950 p-3.5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <div>
+                          <p className="text-[11px] text-zinc-500">
+                            Top {holders.length} Concentration
+                          </p>
+                          <p
+                            className={`mt-0.5 font-mono text-2xl font-semibold tabular-nums ${meta.textClass}`}
+                          >
+                            {top10ConcentrationPct.toFixed(1)}%
+                          </p>
+                        </div>
+                        <span className="font-mono text-[11px] text-zinc-500">
+                          of total supply
+                        </span>
+                      </div>
+
+                      <div
+                        className="mt-3 h-2 w-full overflow-hidden rounded-full bg-zinc-800"
+                        role="progressbar"
+                        aria-label="Top 10 holder concentration percentage"
+                        aria-valuenow={Number(clampedPct.toFixed(1))}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
+                        <div
+                          className={`h-full rounded-full transition-all duration-300 ${meta.barClass}`}
+                          style={{ width: `${clampedPct}%` }}
+                        />
+                      </div>
+
+                      <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] text-zinc-600">
+                        <span>0%</span>
+                        <span>30% Distributed</span>
+                        <span>60% Moderate</span>
+                        <span>100%</span>
+                      </div>
+                    </div>
+
+                    {/* Compact Top 5 Holders list */}
+                    <div className="rounded-lg border border-zinc-800/80 bg-zinc-950">
+                      <div className="flex items-center justify-between border-b border-zinc-800/80 px-3 py-2 text-[11px] font-medium text-zinc-500">
+                        <span>Top {top5Holders.length} Holders</span>
+                        <span>Share Owned</span>
+                      </div>
+                      <ul className="divide-y divide-zinc-800/70">
+                        {top5Holders.map((holder) => (
+                          <li
+                            key={`${holder.rank}-${holder.address}`}
+                            className="flex items-center justify-between gap-3 px-3 py-2 text-xs"
+                          >
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <span className="w-6 shrink-0 font-mono text-[11px] text-zinc-500">
+                                #{holder.rank}
+                              </span>
+                              <div className="min-w-0">
+                                {holder.label ? (
+                                  <div className="flex items-center gap-1.5">
+                                    <span
+                                      className="truncate font-medium text-zinc-200"
+                                      title={holder.label}
+                                    >
+                                      {holder.label}
+                                    </span>
+                                    <span className="hidden shrink-0 font-mono text-[10px] text-zinc-500 sm:inline">
+                                      {shortenAddress(holder.address)}
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <span
+                                    className="font-mono text-zinc-300"
+                                    title={holder.address}
+                                  >
+                                    {shortenAddress(holder.address)}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex shrink-0 items-center gap-2.5">
+                              <span className="font-mono text-xs font-medium text-zinc-200 tabular-nums">
+                                {holder.percentage.toFixed(2)}%
+                              </span>
+                              <a
+                                href={holder.explorerUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label={`Inspect holder #${holder.rank} on explorer`}
+                                className="rounded border border-zinc-800 bg-zinc-900 p-1 text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-100"
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )
+              })()
+            )}
+          </section>
+
+          {/* Card 3: AI 'What Actually Shipped' Digest */}
           <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">

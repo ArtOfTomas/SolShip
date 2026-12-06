@@ -118,3 +118,43 @@ export interface CoinGeckoMultiTokenResponse {
   data?: CoinGeckoTokenResource[]
   included?: CoinGeckoPoolResource[]
 }
+
+export interface CoinGeckoTopHolderItem {
+  rank?: number | string | null
+  address?: string | null
+  label?: string | null
+  amount?: string | number | null
+  percentage?: string | number | null
+  value?: string | number | null
+  explorer_url?: string | null
+}
+
+export interface CoinGeckoTopHoldersResponse {
+  data?: {
+    id?: string
+    type?: string
+    attributes?: {
+      last_updated_timestamp?: string | null
+      holders?: CoinGeckoTopHolderItem[] | null
+    } | null
+  } | null
+}
+
+export interface TokenHolder {
+  rank: number
+  address: string
+  label: string | null
+  percentage: number
+  explorerUrl: string
+}
+
+export interface TokenHoldersData {
+  holders: TokenHolder[]
+  top10ConcentrationPct: number
+  lastUpdatedAt: string | null
+}
+
+export type TokenHoldersCacheEntry =
+  | { status: 'loading' }
+  | { status: 'success'; data: TokenHoldersData }
+  | { status: 'error'; error: string }

@@ -2,7 +2,10 @@ import type {
   CoinGeckoMultiTokenResponse,
   CoinGeckoPoolResource,
   CoinGeckoTokenResource,
+  CoinGeckoTopHoldersResponse,
   LiveTokenMarketData,
+  TokenHolder,
+  TokenHoldersData,
 } from '../types/startup'
 
 function parseFiniteNumber(value: string | number | null | undefined): number | null {
@@ -148,6 +151,123 @@ export async function fetchTokenMarketData(
 
   const payload = (await response.json()) as CoinGeckoMultiTokenResponse
   return parseCoinGeckoMultiTokenResponse(payload)
+}
+
+function parsePercentage(value: string | number | null | undefined): number | null {
+  if (value === null || value === undefined || value === '') {
+    return null
+  }
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null
+  }
+  const cleaned = value.trim().replace(/%$/, '')
+  if (!cleaned) {
+    return null
+  }
+  const parsed = Number(cleaned)
+  return Number.isFinite(parsed) ? parsed : null
+}
+
+function resolveSafeExplorerUrl(
+  explorerUrl: string | null | undefined,
+  address: string,
+): string {
+  const trimmed = explorerUrl?.trim()
+  if (
+    trimmed &&
+    (trimmed.startsWith('https://') || trimmed.startsWith('http://'))
+  ) {
+    return trimmed
+  }
+  return `https://solscan.io/account/${encodeURIComponent(address)}`
+}
+
+export function parseCoinGeckoTopHoldersResponse(
+  payload: CoinGeckoTopHoldersResponse,
+): TokenHoldersData {
+  const rawHolders = payload.data?.attributes?.holders
+  const items = Array.isArray(rawHolders) ? rawHolders : []
+
+  const parsedHolders: TokenHolder[] = []
+
+  for (let index = 0; index < items.length; index += 1) {
+    const item = items[index]
+    const address = item?.address?.trim()
+    const percentage = parsePercentage(item?.percentage)
+
+    if (!address || percentage === null) {
+      continue
+    }
+
+    const rawRank = parseFiniteNumber(item?.rank)
+    const rank =
+      rawRank !== null && rawRank > 0 ? Math.round(rawRank) : index + 1
+    const trimmedLabel = item?.label?.trim()
+    const label = trimmedLabel ? trimmedLabel : null
+
+    parsedHolders.push({
+      rank,
+      address,
+      label,
+      percentage,
+      explorerUrl: resolveSafeExplorerUrl(item?.explorer_url, address),
+    })
+  }
+
+  parsedHolders.sort((a, b) => a.rank - b.rank)
+
+  const top10 = parsedHolders.slice(0, 10)
+  const top10ConcentrationPct = top10.reduce(
+    (sum, holder) => sum + holder.percentage,
+    0,
+  )
+
+  return {
+    holders: top10,
+    top10ConcentrationPct,
+    lastUpdatedAt: payload.data?.attributes?.last_updated_timestamp ?? null,
+  }
+}
+
+export async function fetchTokenHolders(
+  address: string,
+  signal?: AbortSignal,
+): Promise<TokenHoldersData> {
+  const cleanAddress = address.trim()
+  if (!cleanAddress) {
+    return {
+      holders: [],
+      top10ConcentrationPct: 0,
+      lastUpdatedAt: null,
+    }
+  }
+
+  const response = await fetch(
+    `/api/token-holders?address=${encodeURIComponent(cleanAddress)}`,
+    {
+      method: 'GET',
+      headers: {
+        accept: 'application/json',
+      },
+      signal,
+    },
+  )
+
+  if (!response.ok) {
+    let errorMessage = `Top holders request failed (${response.status})`
+    try {
+      const errorPayload = (await response.json()) as { error?: string }
+      if (errorPayload?.error) {
+        errorMessage = errorPayload.error
+      }
+    } catch {
+      // Keep default status message when body is not JSON
+    }
+    throw new Error(errorMessage)
+  }
+
+  const payload = (await response.json()) as CoinGeckoTopHoldersResponse
+  return parseCoinGeckoTopHoldersResponse(payload)
 }
 
 export function formatUsdPrice(value: number | null | undefined): string {

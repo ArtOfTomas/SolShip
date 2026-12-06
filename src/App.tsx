@@ -10,11 +10,16 @@ import {
 import { DiscoveryTable } from './components/DiscoveryTable'
 import { StartupDossierDrawer } from './components/StartupDossierDrawer'
 import startupsJson from './data/startups.json'
-import { fetchTokenMarketData, formatCompactUsd } from './lib/coingecko'
+import {
+  fetchTokenHolders,
+  fetchTokenMarketData,
+  formatCompactUsd,
+} from './lib/coingecko'
 import type {
   FilterCategory,
   LiveTokenMarketData,
   Startup,
+  TokenHoldersCacheEntry,
 } from './types/startup'
 
 const STARTUPS = startupsJson as Startup[]
@@ -52,9 +57,13 @@ export function App() {
   )
   const [marketError, setMarketError] = useState<string | null>(null)
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null)
+  const [holdersCache, setHoldersCache] = useState<
+    Record<string, TokenHoldersCacheEntry>
+  >({})
 
   const searchInputRef = useRef<HTMLInputElement>(null)
   const activeFetchRef = useRef<AbortController | null>(null)
+  const inFlightHoldersRef = useRef<Set<string>>(new Set())
 
   // Fetch /api/token-data?addresses=... once on load
   useEffect(() => {
@@ -207,8 +216,62 @@ export function App() {
     [selectedStartupId],
   )
 
+  const loadTokenHolders = (address: string, force = false) => {
+    const cleanAddress = address.trim()
+    if (!cleanAddress) {
+      return
+    }
+
+    const existing = holdersCache[cleanAddress]
+    if (!force && existing?.status === 'success') {
+      return
+    }
+
+    if (inFlightHoldersRef.current.has(cleanAddress)) {
+      return
+    }
+
+    inFlightHoldersRef.current.add(cleanAddress)
+    setHoldersCache((prev) => ({
+      ...prev,
+      [cleanAddress]: { status: 'loading' },
+    }))
+
+    void fetchTokenHolders(cleanAddress)
+      .then((data) => {
+        setHoldersCache((prev) => ({
+          ...prev,
+          [cleanAddress]: { status: 'success', data },
+        }))
+      })
+      .catch((error: unknown) => {
+        const message =
+          error instanceof Error
+            ? error.message
+            : 'Unable to load top token holders.'
+        setHoldersCache((prev) => ({
+          ...prev,
+          [cleanAddress]: { status: 'error', error: message },
+        }))
+      })
+      .finally(() => {
+        inFlightHoldersRef.current.delete(cleanAddress)
+      })
+  }
+
+  const handleSelectStartup = (startup: Startup) => {
+    setSelectedStartupId(startup.id)
+    if (startup.tokenAddress) {
+      loadTokenHolders(startup.tokenAddress)
+    }
+  }
+
   const selectedMarketData = selectedStartup?.tokenAddress
     ? marketData[selectedStartup.tokenAddress]
+    : undefined
+
+  const selectedHoldersState = selectedStartup?.tokenAddress
+    ? holdersCache[selectedStartup.tokenAddress]
     : undefined
 
   const terminalMetrics = useMemo(() => {
@@ -467,7 +530,7 @@ export function App() {
           isLoadingMarket={isLoadingMarket}
           marketError={marketError}
           selectedStartupId={selectedStartupId}
-          onSelectStartup={(startup) => setSelectedStartupId(startup.id)}
+          onSelectStartup={handleSelectStartup}
           onResetFilters={handleResetFilters}
         />
       </main>
@@ -496,6 +559,12 @@ export function App() {
         marketData={selectedMarketData}
         isLoadingMarket={isLoadingMarket}
         marketError={marketError}
+        holdersState={selectedHoldersState}
+        onRetryHolders={
+          selectedStartup?.tokenAddress
+            ? () => loadTokenHolders(selectedStartup.tokenAddress!, true)
+            : undefined
+        }
         onClose={() => setSelectedStartupId(null)}
       />
     </div>
