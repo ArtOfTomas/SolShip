@@ -54,85 +54,261 @@
     }
   },
   {
-    "id": "solana-anz",
-    "name": "Solana ANZ (anzSOL)",
-    "tagline": "Community liquid staking token funding Solana builders, meetups, and Hackaroo across Australia & New Zealand.",
+    "id": "drift-protocol",
+    "name": "Drift Protocol",
+    "tagline": "Sydney-rooted decentralized perpetuals and spot exchange built on Solana.",
     "categories": ["ANZ", "DeFi"],
-    "stage": "Live · Community LST",
-    "tokenAddress": "ANZvHuXQh5DnBMzJ55MUyMtPxkdphgBwiPeYji2B3kxS",
-    "githubOrg": "solana-anz",
-    "githubMainRepo": "solana-anz/anzsol",
+    "stage": "Scale · Post-TGE",
+    "tokenAddress": "DriFtupJYLTosbwoN8koMbEYSx54aFAVLddWsbksjwg7",
+    "githubOrg": "drift-labs",
+    "githubMainRepo": "drift-labs/protocol-v2",
     "links": {
-      "website": "https://solanaanz.org",
-      "x": "https://x.com/SolanaANZ"
+      "website": "https://www.drift.trade",
+      "x": "https://x.com/DriftProtocol",
+      "github": "https://github.com/drift-labs",
+      "docs": "https://docs.drift.trade"
     },
     "founders": [
       {
-        "name": "Solana ANZ Core Team",
-        "role": "Ecosystem Stewards",
-        "handle": "@SolanaANZ",
-        "verified": false,
-        "bio": "Community-led Solana ecosystem collective supporting founders, validator infrastructure, and regional builder programs across Australia and New Zealand.",
+        "name": "Cindy Leow",
+        "role": "Co-Founder",
+        "handle": "@cindyleowtt",
+        "verified": true,
+        "bio": "Co-founder of Drift Protocol; previously worked in quantitative trading and DeFi product architecture in Sydney.",
         "trackRecord": [
-          "Launched anzSOL community liquid staking token",
-          "Organized Hackaroo & Solana builder meetups across ANZ",
-          "Channels validator staking yield into regional Solana builders"
+          "Scaled Drift to a leading Solana perpetuals & spot venue",
+          "Launched BET prediction markets & cross-margin vaults",
+          "Backed by Multicoin Capital & Polychain"
+        ]
+      },
+      {
+        "name": "David Lu",
+        "role": "Co-Founder",
+        "verified": true,
+        "bio": "Protocol co-founder leading Drift's onchain clearinghouse, risk engine, and keeper infrastructure.",
+        "trackRecord": [
+          "Architected Drift v2 JIT liquidity & DLOB matching engine",
+          "Designed multi-collateral cross-margin risk controls on Solana"
+        ]
+      }
+    ],
+    "shippingDigest": {
+      "status": "High Velocity",
+      "cadenceLabel": "64 commits · 30d",
+      "lastShippedAt": "9h ago",
+      "summary": "Expanded Drift v2 perpetual market margin parameters, tightened keeper auction fill latency, and shipped SDK updates for Swift gasless signed-order execution.",
+      "highlights": [
+        "Refined Swift order routing and keeper fill verification for sub-second execution.",
+        "Updated cross-margin oracle guardrails and high-leverage perp market configs.",
+        "Published new Drift TypeScript SDK releases with improved WebSocket orderbook recovery."
+      ],
+      "commits30d": 64,
+      "releases30d": 6
+    }
+  },
+  {
+    "id": "zeta-markets",
+    "name": "Zeta Markets / Bullet",
+    "tagline": "High-frequency Solana perpetuals and rollup infrastructure founded in Sydney.",
+    "categories": ["ANZ", "DeFi"],
+    "stage": "Live Mainnet",
+    "tokenAddress": "ZEXy1pqteRu3n13kdyh4LwPQknkFk3GzmMYMuNadWPo",
+    "githubOrg": "zetamarkets",
+    "githubMainRepo": "zetamarkets/sdk",
+    "links": {
+      "website": "https://www.zeta.markets",
+      "x": "https://x.com/ZetaMarkets",
+      "github": "https://github.com/zetamarkets",
+      "docs": "https://docs.zeta.markets"
+    },
+    "founders": [
+      {
+        "name": "Tristan Frizza",
+        "role": "Founder",
+        "handle": "@Tristan0x",
+        "verified": true,
+        "bio": "Sydney-based founder of Zeta Markets and Bullet, building ultra-low-latency trading rollups anchored to Solana.",
+        "trackRecord": [
+          "Founded Zeta Markets (Solana derivatives & perp DEX)",
+          "Spearheading Bullet ultra-low-latency Solana network extension",
+          "Previously software engineering & systems design in Sydney"
+        ]
+      }
+    ],
+    "shippingDigest": {
+      "status": "High Velocity",
+      "cadenceLabel": "37 commits · 30d",
+      "lastShippedAt": "1d ago",
+      "summary": "Advanced Bullet rollup sequencer benchmarking and Solana settlement bridges while maintaining Zeta v2 perpetuals SDK and market-maker APIs.",
+      "highlights": [
+        "Shipped sequencer throughput improvements targeting millisecond-class orderbook matching.",
+        "Hardened Solana L1 deposit/withdrawal settlement state proofs for Bullet.",
+        "Updated market-maker TypeScript & Rust client libraries for cleaner margin quoting."
+      ],
+      "commits30d": 37,
+      "releases30d": 4
+    }
+  },
+  {
+    "id": "step-finance",
+    "name": "Step Finance",
+    "tagline": "The front page of Solana: portfolio analytics, swaps, and ecosystem data hub.",
+    "categories": ["ANZ", "DeFi"],
+    "stage": "Live Mainnet",
+    "tokenAddress": "StepAscQoEioFxxWGnh2sLBDFp9d8rvKz2Yp39iDpyT",
+    "githubOrg": "step-finance",
+    "githubMainRepo": "step-finance/step-sdk",
+    "links": {
+      "website": "https://www.step.finance",
+      "x": "https://x.com/StepFinance_",
+      "github": "https://github.com/step-finance",
+      "docs": "https://docs.step.finance"
+    },
+    "founders": [
+      {
+        "name": "George Harrap",
+        "role": "Co-Founder",
+        "handle": "@georgeharrap",
+        "verified": true,
+        "bio": "ANZ crypto founder behind Step Finance, SolanaFloor, and Solana Crossroads; long-time Solana ecosystem builder.",
+        "trackRecord": [
+          "Co-founded Step Finance & acquired SolanaFloor",
+          "Co-organizer of Solana Crossroads conference",
+          "Previously co-founded Bitspark (crypto remittances)"
         ]
       }
     ],
     "shippingDigest": {
       "status": "Active",
-      "cadenceLabel": "LST live · ANZ grants",
+      "cadenceLabel": "26 commits · 30d",
       "lastShippedAt": "2d ago",
-      "summary": "Operating the anzSOL community liquid staking token to channel validator staking rewards directly into Solana builders, local meetups, and Hackaroo across Australia and New Zealand.",
+      "summary": "Expanded Solana DeFi position decoders across newer yield and LST protocols, improved wallet portfolio indexing speed, and refreshed Step Data Insights pipelines.",
       "highlights": [
-        "Launched anzSOL liquid staking token backed by community validator infrastructure.",
-        "Funding Hackaroo hackathon tracks and regional developer workshops across AU & NZ.",
-        "Expanding DeFi liquidity and routing integrations across Solana DEX aggregators."
+        "Added position tracking adapters for newer Solana liquid staking and lending pools.",
+        "Optimized RPC batching for multi-wallet portfolio balance refreshes.",
+        "Shipped updated token metadata and historical PnL indexing endpoints."
       ],
-      "commits30d": 14,
-      "releases30d": 2
+      "commits30d": 26,
+      "releases30d": 3
     }
   },
   {
     "id": "orynth",
     "name": "Orynth",
-    "tagline": "Autonomous AI agent workspace and verifiable build launcher for Solana-native web apps.",
+    "tagline": "Community launchpad and discovery hub where early Solana builders ship products and optional token markets.",
     "categories": ["AI", "ANZ"],
-    "stage": "Pre-Token · Early Access",
-    "tokenAddress": null,
+    "stage": "Early Live",
+    "tokenAddress": "FBaQqJAuYkuKQpAcDuHtuupSPpqi33fbTxKXSjLDQory",
     "githubOrg": "orynth-ai",
     "githubMainRepo": "orynth-ai/orynth-runtime",
     "links": {
-      "website": "https://orynth.dev",
+      "website": "https://www.orynth.dev",
       "x": "https://x.com/orynthai",
       "github": "https://github.com/orynth-ai"
     },
     "founders": [
       {
         "name": "Orynth Core Team",
-        "role": "Founding Engineers",
+        "role": "Founding Builders",
         "handle": "@orynthai",
         "verified": false,
-        "bio": "ANZ-rooted AI infrastructure and Solana tooling builders focused on zero-friction onchain app deployment.",
+        "bio": "ANZ-rooted AI and Solana product builders creating an open launchpad connecting early shipped web apps with optional onchain token markets.",
         "trackRecord": [
-          "Previously shipped developer tooling & LLM agent sandboxes",
-          "Active contributors in APAC / ANZ Solana builder cohorts",
+          "Shipped Orynth builder discovery hub and $ORY market",
+          "Active contributors across ANZ Solana & AI builder cohorts",
+          "Profile eligible for founder onchain verification"
+        ]
+      }
+    ],
+    "shippingDigest": {
+      "status": "High Velocity",
+      "cadenceLabel": "31 commits · 30d",
+      "lastShippedAt": "1d ago",
+      "summary": "Rolled out live project launch profiles with optional SPL token market linking, improved AI-assisted web app deployments, and shipped community discovery feeds.",
+      "highlights": [
+        "Connected optional Solana token market telemetry directly to shipped project pages.",
+        "Streamlined one-click sandbox deployments and build preview URLs for builders.",
+        "Launched curated community discovery feeds highlighting newly shipped Solana apps."
+      ],
+      "commits30d": 31,
+      "releases30d": 4
+    }
+  },
+  {
+    "id": "seekernova",
+    "name": "SeekerNova",
+    "tagline": "ANZ-built Solana Mobile companion and discovery app tailored for Seeker hardware.",
+    "categories": ["ANZ", "Seeker"],
+    "stage": "Pre-Token · Mobile",
+    "tokenAddress": null,
+    "githubOrg": "seekernova",
+    "githubMainRepo": "seekernova/seekernova-app",
+    "links": {
+      "website": "https://seekernova.com"
+    },
+    "founders": [
+      {
+        "name": "SeekerNova Builders",
+        "role": "Founding Mobile Team",
+        "verified": false,
+        "bio": "Australia & New Zealand mobile product team building native companion tooling and curated dApp discovery for Solana Mobile Seeker owners.",
+        "trackRecord": [
+          "Built Seeker-focused mobile companion & discovery experience",
+          "Focused on Mobile Wallet Adapter & Seed Vault UX flows",
+          "Profile pending onchain founder verification"
+        ]
+      }
+    ],
+    "shippingDigest": {
+      "status": "Active",
+      "cadenceLabel": "22 commits · 30d",
+      "lastShippedAt": "3d ago",
+      "summary": "Iterated on native Seeker device onboarding, curated Solana dApp Store discovery cards, and smoother Mobile Wallet Adapter deep-link handoffs.",
+      "highlights": [
+        "Shipped Seeker-optimized home feed highlighting mobile-ready Solana dApps and quests.",
+        "Improved Mobile Wallet Adapter session persistence and biometric sign-in flows.",
+        "Added lightweight notification hooks for Seeker ecosystem drops and updates."
+      ],
+      "commits30d": 22,
+      "releases30d": 2
+    }
+  },
+  {
+    "id": "boole",
+    "name": "Boole",
+    "tagline": "Autonomous AI trading and market intelligence agent built for Solana DeFi.",
+    "categories": ["ANZ", "AI", "DeFi"],
+    "stage": "Pre-Token · Early Build",
+    "tokenAddress": null,
+    "githubOrg": "boole-markets",
+    "githubMainRepo": "boole-markets/boole-agent",
+    "links": {
+      "website": "https://boole.markets"
+    },
+    "founders": [
+      {
+        "name": "Boole Core Team",
+        "role": "Founding Engineers",
+        "verified": false,
+        "bio": "ANZ-rooted AI systems and DeFi researchers building autonomous market intelligence and execution agents natively on Solana.",
+        "trackRecord": [
+          "Developing real-time Solana onchain signal & execution agents",
+          "Background in quantitative DeFi research & LLM agent frameworks",
           "Profile pending onchain founder verification"
         ]
       }
     ],
     "shippingDigest": {
       "status": "Early Build",
-      "cadenceLabel": "19 commits · 30d",
-      "lastShippedAt": "3d ago",
-      "summary": "Iterating on deterministic sandbox builds, one-click Solana wallet scaffolding, and automated deployment pipelines before any token launch.",
+      "cadenceLabel": "18 commits · 30d",
+      "lastShippedAt": "2d ago",
+      "summary": "Building real-time Solana liquidity signal pipelines, deterministic agent guardrails for DeFi routing, and paper-trading strategy evaluation harnesses.",
       "highlights": [
-        "Added template generators for React + Solana Wallet Adapter starter repos.",
-        "Shipped streaming build logs and automatic TypeScript error recovery loops.",
-        "Prepared pluggable telemetry hooks for future onchain program verification."
+        "Implemented streaming DEX pool anomaly & funding-rate monitors across Solana venues.",
+        "Added strict slippage, position-size, and simulation guardrails before swap execution.",
+        "Built backtesting harness for evaluating autonomous strategy prompts against historical fills."
       ],
-      "commits30d": 19,
+      "commits30d": 18,
       "releases30d": 2
     }
   }
