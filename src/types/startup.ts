@@ -37,8 +37,8 @@ export interface Startup {
   categories: StartupCategory[]
   stage: string
   tokenAddress: string | null
-  githubOrg: string
-  githubMainRepo: string
+  githubOrg: string | null
+  githubMainRepo: string | null
   links: StartupLinks
   founders: StartupFounder[]
   shippingDigest: ShippingDigest
@@ -158,3 +158,34 @@ export type TokenHoldersCacheEntry =
   | { status: 'loading' }
   | { status: 'success'; data: TokenHoldersData }
   | { status: 'error'; error: string }
+
+export interface GitHubRecentCommit {
+  message: string
+  date: string | null
+  url: string
+  sha?: string
+}
+
+export interface GitHubOrgActivity {
+  status: 'ok' | 'not_found' | 'rate_limited' | 'error'
+  topRepoName: string | null
+  topRepoUrl: string | null
+  lastPushAt: string | null
+  commits30d: number
+  activeRepos30d: number
+  recentCommits: GitHubRecentCommit[]
+  error?: string
+}
+
+export type DivergenceSignalKind =
+  | 'shipping-under-radar'
+  | 'active-and-liquid'
+  | 'ghost-repo'
+  | 'unverified-repo'
+  | 'low-velocity'
+
+export interface DivergenceSignal {
+  kind: DivergenceSignalKind
+  label: string
+  description: string
+}

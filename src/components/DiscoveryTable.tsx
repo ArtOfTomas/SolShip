@@ -13,18 +13,26 @@ import {
   formatUsdPrice,
   shortenAddress,
 } from '../lib/coingecko'
+import {
+  computeDivergenceSignal,
+  formatLiveCommitCadence,
+} from '../lib/github'
 import type {
+  GitHubOrgActivity,
   LiveTokenMarketData,
   ShippingStatus,
   Startup,
   StartupCategory,
 } from '../types/startup'
+import { DivergenceBadge } from './DivergenceBadge'
 
 interface DiscoveryTableProps {
   startups: Startup[]
   marketData: Record<string, LiveTokenMarketData>
   isLoadingMarket: boolean
   marketError: string | null
+  githubActivity: Record<string, GitHubOrgActivity>
+  isLoadingGithub: boolean
   selectedStartupId: string | null
   onSelectStartup: (startup: Startup) => void
   onResetFilters: () => void
@@ -93,6 +101,8 @@ export function DiscoveryTable({
   marketData,
   isLoadingMarket,
   marketError,
+  githubActivity,
+  isLoadingGithub,
   selectedStartupId,
   onSelectStartup,
   onResetFilters,
@@ -123,7 +133,7 @@ export function DiscoveryTable({
   return (
     <div className="rounded-xl border border-zinc-800 bg-zinc-950">
       <div className="overflow-x-auto lg:overflow-visible">
-        <table className="w-full min-w-[780px] border-separate border-spacing-0 text-left">
+        <table className="w-full min-w-[900px] border-separate border-spacing-0 text-left">
           <thead>
             <tr className="text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
               <th className="rounded-tl-xl border-b border-zinc-800 bg-zinc-900 py-3 pr-4 pl-4 whitespace-nowrap sm:pl-5 lg:sticky lg:top-16 lg:z-20">
@@ -137,6 +147,9 @@ export function DiscoveryTable({
               </th>
               <th className="border-b border-zinc-800 bg-zinc-900 px-4 py-3 whitespace-nowrap lg:sticky lg:top-16 lg:z-20">
                 Shipping Status
+              </th>
+              <th className="border-b border-zinc-800 bg-zinc-900 px-4 py-3 whitespace-nowrap lg:sticky lg:top-16 lg:z-20">
+                Signal
               </th>
               <th className="rounded-tr-xl border-b border-zinc-800 bg-zinc-900 py-3 pr-4 pl-4 text-right whitespace-nowrap sm:pr-5 lg:sticky lg:top-16 lg:z-20">
                 Action
@@ -153,6 +166,18 @@ export function DiscoveryTable({
               const token = startup.tokenAddress
                 ? marketData[startup.tokenAddress]
                 : undefined
+              const orgActivity = startup.githubOrg
+                ? githubActivity[startup.githubOrg]
+                : undefined
+              const commitCadence = formatLiveCommitCadence(
+                orgActivity,
+                startup.shippingDigest.cadenceLabel,
+              )
+              const divergenceSignal = computeDivergenceSignal({
+                startup,
+                marketData: token,
+                githubActivity: orgActivity,
+              })
               const isSelected = selectedStartupId === startup.id
               const hasToken = Boolean(startup.tokenAddress)
               const change = token?.priceChange24h ?? null
@@ -323,18 +348,44 @@ export function DiscoveryTable({
                   <td className={`px-4 py-4 align-middle ${cellBorderClass}`}>
                     <div className="flex flex-col items-start gap-1.5">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${statusStyle.badge}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${statusStyle.badge}`}
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}
                         />
                         {startup.shippingDigest.status}
                       </span>
-                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-500">
-                        <GitCommitHorizontal className="h-3 w-3 text-zinc-600" />
-                        {startup.shippingDigest.cadenceLabel}
-                      </span>
+                      {isLoadingGithub && startup.githubOrg ? (
+                        <div className="h-3.5 w-28 animate-pulse rounded bg-zinc-800/80" />
+                      ) : (
+                        <span
+                          title={
+                            commitCadence.isLive && orgActivity?.topRepoName
+                              ? `Live GitHub commits on ${startup.githubOrg}/${orgActivity.topRepoName}`
+                              : 'Estimated 30d cadence from dossier'
+                          }
+                          className="inline-flex items-center gap-1 font-mono text-[11px] whitespace-nowrap text-zinc-400"
+                        >
+                          <GitCommitHorizontal
+                            className={`h-3 w-3 ${
+                              commitCadence.isLive
+                                ? 'text-emerald-400/80'
+                                : 'text-zinc-600'
+                            }`}
+                          />
+                          {commitCadence.label}
+                        </span>
+                      )}
                     </div>
+                  </td>
+
+                  {/* Signal / Divergence column */}
+                  <td className={`px-4 py-4 align-middle ${cellBorderClass}`}>
+                    {isLoadingGithub || (hasToken && isLoadingMarket) ? (
+                      <div className="h-6 w-32 animate-pulse rounded-full bg-zinc-800/80" />
+                    ) : (
+                      <DivergenceBadge signal={divergenceSignal} />
+                    )}
                   </td>
 
                   {/* Action column */}

@@ -15,8 +15,10 @@ import {
   fetchTokenMarketData,
   formatCompactUsd,
 } from './lib/coingecko'
+import { fetchGitHubActivity } from './lib/github'
 import type {
   FilterCategory,
+  GitHubOrgActivity,
   LiveTokenMarketData,
   Startup,
   TokenHoldersCacheEntry,
@@ -49,6 +51,19 @@ export function App() {
     [],
   )
 
+  const githubOrgs = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          STARTUPS.map((startup) => startup.githubOrg).filter(
+            (org): org is string =>
+              typeof org === 'string' && org.trim().length > 0,
+          ),
+        ),
+      ),
+    [],
+  )
+
   const [marketData, setMarketData] = useState<
     Record<string, LiveTokenMarketData>
   >({})
@@ -57,12 +72,22 @@ export function App() {
   )
   const [marketError, setMarketError] = useState<string | null>(null)
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null)
+
+  const [githubActivity, setGithubActivity] = useState<
+    Record<string, GitHubOrgActivity>
+  >({})
+  const [isLoadingGithub, setIsLoadingGithub] = useState(
+    () => githubOrgs.length > 0,
+  )
+  const [githubError, setGithubError] = useState<string | null>(null)
+
   const [holdersCache, setHoldersCache] = useState<
     Record<string, TokenHoldersCacheEntry>
   >({})
 
   const searchInputRef = useRef<HTMLInputElement>(null)
   const activeFetchRef = useRef<AbortController | null>(null)
+  const activeGithubFetchRef = useRef<AbortController | null>(null)
   const inFlightHoldersRef = useRef<Set<string>>(new Set())
 
   // Fetch /api/token-data?addresses=... once on load
@@ -102,42 +127,115 @@ export function App() {
     return () => controller.abort()
   }, [tokenAddresses])
 
-  const handleRefreshMarketData = async () => {
-    if (tokenAddresses.length === 0) {
+  // Fetch /api/github-activity?orgs=... once on load
+  useEffect(() => {
+    if (githubOrgs.length === 0) {
       return
     }
 
-    activeFetchRef.current?.abort()
     const controller = new AbortController()
-    activeFetchRef.current = controller
+    activeGithubFetchRef.current = controller
 
-    setIsLoadingMarket(true)
-    setMarketError(null)
+    fetchGitHubActivity(githubOrgs, controller.signal)
+      .then((activityMap) => {
+        if (controller.signal.aborted) {
+          return
+        }
+        setGithubActivity(activityMap)
+        setGithubError(null)
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) {
+          return
+        }
+        const message =
+          error instanceof Error
+            ? error.message
+            : 'Unable to load live GitHub velocity.'
+        setGithubError(message)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoadingGithub(false)
+        }
+      })
 
-    try {
-      const hydrated = await fetchTokenMarketData(
-        tokenAddresses,
-        controller.signal,
+    return () => controller.abort()
+  }, [githubOrgs])
+
+  const handleRefreshAll = async () => {
+    const tasks: Promise<void>[] = []
+
+    if (tokenAddresses.length > 0) {
+      activeFetchRef.current?.abort()
+      const controller = new AbortController()
+      activeFetchRef.current = controller
+
+      setIsLoadingMarket(true)
+      setMarketError(null)
+
+      tasks.push(
+        fetchTokenMarketData(tokenAddresses, controller.signal)
+          .then((hydrated) => {
+            if (controller.signal.aborted) {
+              return
+            }
+            setMarketData(hydrated)
+            setLastSyncedAt(new Date())
+          })
+          .catch((error: unknown) => {
+            if (controller.signal.aborted) {
+              return
+            }
+            const message =
+              error instanceof Error
+                ? error.message
+                : 'Unable to load live CoinGecko market telemetry.'
+            setMarketError(message)
+          })
+          .finally(() => {
+            if (!controller.signal.aborted) {
+              setIsLoadingMarket(false)
+            }
+          }),
       )
-      if (controller.signal.aborted) {
-        return
-      }
-      setMarketData(hydrated)
-      setLastSyncedAt(new Date())
-    } catch (error) {
-      if (controller.signal.aborted) {
-        return
-      }
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'Unable to load live CoinGecko market telemetry.'
-      setMarketError(message)
-    } finally {
-      if (!controller.signal.aborted) {
-        setIsLoadingMarket(false)
-      }
     }
+
+    if (githubOrgs.length > 0) {
+      activeGithubFetchRef.current?.abort()
+      const controller = new AbortController()
+      activeGithubFetchRef.current = controller
+
+      setIsLoadingGithub(true)
+      setGithubError(null)
+
+      tasks.push(
+        fetchGitHubActivity(githubOrgs, controller.signal)
+          .then((activityMap) => {
+            if (controller.signal.aborted) {
+              return
+            }
+            setGithubActivity(activityMap)
+          })
+          .catch((error: unknown) => {
+            if (controller.signal.aborted) {
+              return
+            }
+            const message =
+              error instanceof Error
+                ? error.message
+                : 'Unable to load live GitHub velocity.'
+            setGithubError(message)
+          })
+          .finally(() => {
+            if (!controller.signal.aborted) {
+              setIsLoadingGithub(false)
+            }
+          }),
+      )
+    }
+
+    await Promise.all(tasks)
   }
 
   // Press "/" anywhere outside an input to focus search
@@ -274,6 +372,10 @@ export function App() {
     ? holdersCache[selectedStartup.tokenAddress]
     : undefined
 
+  const selectedGithubActivity = selectedStartup?.githubOrg
+    ? githubActivity[selectedStartup.githubOrg]
+    : undefined
+
   const terminalMetrics = useMemo(() => {
     let totalFdv = 0
     let totalVol24h = 0
@@ -364,13 +466,13 @@ export function App() {
 
             <button
               type="button"
-              onClick={() => void handleRefreshMarketData()}
-              disabled={isLoadingMarket}
-              aria-label="Refresh live market data"
+              onClick={() => void handleRefreshAll()}
+              disabled={isLoadingMarket || isLoadingGithub}
+              aria-label="Refresh live market and GitHub data"
               className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-50"
             >
               <RefreshCw
-                className={`h-3.5 w-3.5 ${isLoadingMarket ? 'animate-spin' : ''}`}
+                className={`h-3.5 w-3.5 ${isLoadingMarket || isLoadingGithub ? 'animate-spin' : ''}`}
               />
               <span className="hidden sm:inline">Refresh</span>
             </button>
@@ -452,7 +554,7 @@ export function App() {
             </div>
             <button
               type="button"
-              onClick={() => void handleRefreshMarketData()}
+              onClick={() => void handleRefreshAll()}
               className="rounded border border-rose-400/30 bg-rose-500/15 px-2.5 py-1 font-medium text-rose-100 transition hover:bg-rose-500/25"
             >
               Retry
@@ -529,6 +631,8 @@ export function App() {
           marketData={marketData}
           isLoadingMarket={isLoadingMarket}
           marketError={marketError}
+          githubActivity={githubActivity}
+          isLoadingGithub={isLoadingGithub}
           selectedStartupId={selectedStartupId}
           onSelectStartup={handleSelectStartup}
           onResetFilters={handleResetFilters}
@@ -559,6 +663,9 @@ export function App() {
         marketData={selectedMarketData}
         isLoadingMarket={isLoadingMarket}
         marketError={marketError}
+        githubActivity={selectedGithubActivity}
+        isLoadingGithub={isLoadingGithub}
+        githubError={githubError}
         holdersState={selectedHoldersState}
         onRetryHolders={
           selectedStartup?.tokenAddress

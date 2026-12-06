@@ -25,17 +25,26 @@ import {
   formatUsdPrice,
   shortenAddress,
 } from '../lib/coingecko'
+import {
+  computeDivergenceSignal,
+  formatRelativeTime,
+} from '../lib/github'
 import type {
+  GitHubOrgActivity,
   LiveTokenMarketData,
   Startup,
   TokenHoldersCacheEntry,
 } from '../types/startup'
+import { DivergenceBadge } from './DivergenceBadge'
 
 interface StartupDossierDrawerProps {
   startup: Startup | null
   marketData?: LiveTokenMarketData
   isLoadingMarket: boolean
   marketError: string | null
+  githubActivity?: GitHubOrgActivity
+  isLoadingGithub: boolean
+  githubError: string | null
   holdersState?: TokenHoldersCacheEntry
   onRetryHolders?: () => void
   onClose: () => void
@@ -76,6 +85,9 @@ export function StartupDossierDrawer({
   marketData,
   isLoadingMarket,
   marketError,
+  githubActivity,
+  isLoadingGithub,
+  githubError,
   holdersState,
   onRetryHolders,
   onClose,
@@ -114,6 +126,29 @@ export function StartupDossierDrawer({
   const change = marketData?.priceChange24h ?? null
   const isPositive = change !== null && change > 0
   const isNegative = change !== null && change < 0
+  const hasLiveGithub = githubActivity?.status === 'ok'
+  const divergenceSignal = computeDivergenceSignal({
+    startup,
+    marketData,
+    githubActivity,
+  })
+  const displayedRepoSlug =
+    hasLiveGithub && githubActivity.topRepoName && startup.githubOrg
+      ? `${startup.githubOrg}/${githubActivity.topRepoName}`
+      : startup.githubMainRepo
+  const displayedRepoUrl =
+    hasLiveGithub && githubActivity.topRepoUrl
+      ? githubActivity.topRepoUrl
+      : startup.githubMainRepo
+        ? `https://github.com/${startup.githubMainRepo}`
+        : null
+  const displayedCommits30d = hasLiveGithub
+    ? githubActivity.commits30d
+    : startup.shippingDigest.commits30d
+  const displayedUpdatedLabel =
+    hasLiveGithub && githubActivity.lastPushAt
+      ? formatRelativeTime(githubActivity.lastPushAt)
+      : startup.shippingDigest.lastShippedAt
 
   const handleCopyAddress = async () => {
     if (!startup.tokenAddress) {
@@ -175,6 +210,9 @@ export function StartupDossierDrawer({
               <span className="rounded border border-zinc-800 bg-zinc-900/60 px-2 py-0.5 text-[11px] text-zinc-400">
                 {startup.stage}
               </span>
+              {!isLoadingGithub && !(hasToken && isLoadingMarket) && (
+                <DivergenceBadge signal={divergenceSignal} compact />
+              )}
             </div>
 
             <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
@@ -593,28 +631,37 @@ export function StartupDossierDrawer({
                 </h3>
               </div>
               <span className="font-mono text-[11px] text-zinc-500">
-                Updated {startup.shippingDigest.lastShippedAt}
+                Updated {displayedUpdatedLabel}
               </span>
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-              <a
-                href={`https://github.com/${startup.githubMainRepo}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-300 transition hover:border-zinc-700 hover:text-white"
-              >
-                <GitBranch className="h-3 w-3 text-zinc-500" />
-                {startup.githubMainRepo}
-              </a>
+              {displayedRepoSlug && displayedRepoUrl && (
+                <a
+                  href={displayedRepoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-300 transition hover:border-zinc-700 hover:text-white"
+                >
+                  <GitBranch className="h-3 w-3 text-zinc-500" />
+                  {displayedRepoSlug}
+                </a>
+              )}
               <span className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-400">
                 <GitCommitHorizontal className="h-3 w-3 text-emerald-400" />
-                {startup.shippingDigest.commits30d} commits (30d)
+                {displayedCommits30d} commits (30d)
               </span>
-              <span className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-400">
-                <Tag className="h-3 w-3 text-sky-400" />
-                {startup.shippingDigest.releases30d} releases
-              </span>
+              {hasLiveGithub ? (
+                <span className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-400">
+                  <Tag className="h-3 w-3 text-sky-400" />
+                  {githubActivity.activeRepos30d} active repos
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-400">
+                  <Tag className="h-3 w-3 text-sky-400" />
+                  {startup.shippingDigest.releases30d} releases
+                </span>
+              )}
             </div>
 
             <p className="mt-3 text-sm leading-relaxed text-zinc-300">
@@ -632,6 +679,89 @@ export function StartupDossierDrawer({
                 </li>
               ))}
             </ul>
+
+            {/* Live GitHub Commits (30d) */}
+            <div className="mt-4 rounded-lg border border-zinc-800/80 bg-zinc-950">
+              <div className="flex items-center justify-between border-b border-zinc-800/80 px-3 py-2 text-[11px] font-medium text-zinc-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <GitCommitHorizontal className="h-3.5 w-3.5 text-emerald-400" />
+                  Live GitHub Commits (30d)
+                </span>
+                {hasLiveGithub && githubActivity.topRepoName && (
+                  <span className="font-mono text-[10px] text-zinc-500">
+                    {githubActivity.topRepoName}
+                  </span>
+                )}
+              </div>
+
+              {!startup.githubOrg ? (
+                <p className="px-3 py-2.5 text-xs text-zinc-500">
+                  No public GitHub organization linked for live commit tracking.
+                </p>
+              ) : isLoadingGithub ? (
+                <div className="space-y-2 p-3">
+                  {Array.from({ length: 3 }).map((_, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-between gap-3"
+                    >
+                      <div className="h-3.5 w-48 animate-pulse rounded bg-zinc-800" />
+                      <div className="h-3 w-12 animate-pulse rounded bg-zinc-800/70" />
+                    </div>
+                  ))}
+                </div>
+              ) : hasLiveGithub && githubActivity.recentCommits.length > 0 ? (
+                <ul className="divide-y divide-zinc-800/70">
+                  {githubActivity.recentCommits.map((commit, index) => (
+                    <li key={`${commit.url}-${index}`}>
+                      <a
+                        href={commit.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="group flex items-center justify-between gap-3 px-3 py-2 text-xs transition hover:bg-zinc-900/70"
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          {commit.sha && (
+                            <code className="shrink-0 rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+                              {commit.sha}
+                            </code>
+                          )}
+                          <span className="truncate text-zinc-300 group-hover:text-white">
+                            {commit.message}
+                          </span>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] text-zinc-500">
+                          <span>{formatRelativeTime(commit.date)}</span>
+                          <ExternalLink className="h-3 w-3 text-zinc-600 transition group-hover:text-zinc-300" />
+                        </div>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : hasLiveGithub ? (
+                <p className="px-3 py-2.5 text-xs text-zinc-500">
+                  No public commits pushed to{' '}
+                  <span className="font-mono text-zinc-400">
+                    {githubActivity.topRepoName ?? startup.githubOrg}
+                  </span>{' '}
+                  in the last 30 days.
+                </p>
+              ) : githubActivity?.status === 'not_found' ? (
+                <p className="px-3 py-2.5 text-xs text-zinc-500">
+                  Public GitHub org{' '}
+                  <span className="font-mono text-zinc-400">
+                    {startup.githubOrg}
+                  </span>{' '}
+                  is not publicly indexed yet.
+                </p>
+              ) : (
+                <p className="px-3 py-2.5 text-xs text-zinc-500">
+                  {githubActivity?.error ??
+                    githubError ??
+                    'Live GitHub commit feed temporarily unavailable.'}
+                </p>
+              )}
+            </div>
           </section>
 
           {/* Card 3: Founder Track Record */}
