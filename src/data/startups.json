@@ -54,58 +54,44 @@
     }
   },
   {
-    "id": "wrapped-sol",
-    "name": "Wrapped SOL",
-    "tagline": "Canonical SPL-wrapped native Solana asset (placeholder live feed benchmark row).",
-    "categories": ["DeFi", "Seeker"],
-    "stage": "Core Infrastructure · Test Row",
-    "tokenAddress": "So11111111111111111111111111111111111111112",
-    "githubOrg": "solana-program",
-    "githubMainRepo": "solana-program/token",
+    "id": "solana-anz",
+    "name": "Solana ANZ (anzSOL)",
+    "tagline": "Community liquid staking token funding Solana builders, meetups, and Hackaroo across Australia & New Zealand.",
+    "categories": ["ANZ", "DeFi"],
+    "stage": "Live · Community LST",
+    "tokenAddress": "ANZvHuXQh5DnBMzJ55MUyMtPxkdphgBwiPeYji2B3kxS",
+    "githubOrg": "solana-anz",
+    "githubMainRepo": "solana-anz/anzsol",
     "links": {
-      "website": "https://solana.com",
-      "x": "https://x.com/solana",
-      "github": "https://github.com/solana-program",
-      "docs": "https://spl.solana.com/token"
+      "website": "https://solanaanz.org",
+      "x": "https://x.com/SolanaANZ"
     },
     "founders": [
       {
-        "name": "Anatoly Yakovenko",
-        "role": "Co-Founder, Solana Labs",
-        "handle": "@aeyakovenko",
-        "verified": true,
-        "bio": "Creator of Proof of History and co-founder of Solana; previously distributed systems engineer at Qualcomm and Dropbox.",
+        "name": "Solana ANZ Core Team",
+        "role": "Ecosystem Stewards",
+        "handle": "@SolanaANZ",
+        "verified": false,
+        "bio": "Community-led Solana ecosystem collective supporting founders, validator infrastructure, and regional builder programs across Australia and New Zealand.",
         "trackRecord": [
-          "Former Staff Engineer at Qualcomm (BREW / OS)",
-          "Distributed systems at Mesosphere & Dropbox",
-          "Authored the Solana whitepaper & runtime architecture"
-        ]
-      },
-      {
-        "name": "Raj Gokal",
-        "role": "Co-Founder, Solana Labs",
-        "handle": "@rajgokal",
-        "verified": true,
-        "bio": "Co-founder driving ecosystem growth, Solana Mobile (Seeker), and developer adoption.",
-        "trackRecord": [
-          "Co-founded Sano (medical wearables)",
-          "Former Product Director at Omada Health",
-          "Principal at General Catalyst"
+          "Launched anzSOL community liquid staking token",
+          "Organized Hackaroo & Solana builder meetups across ANZ",
+          "Channels validator staking yield into regional Solana builders"
         ]
       }
     ],
     "shippingDigest": {
       "status": "Active",
-      "cadenceLabel": "29 commits · 30d",
+      "cadenceLabel": "LST live · ANZ grants",
       "lastShippedAt": "2d ago",
-      "summary": "Continued SPL Token & Token-2022 runtime maintenance, improved zero-copy serialization benchmarks, and refined mobile wallet adapter compatibility for Seeker dApps.",
+      "summary": "Operating the anzSOL community liquid staking token to channel validator staking rewards directly into Solana builders, local meetups, and Hackaroo across Australia and New Zealand.",
       "highlights": [
-        "Hardened sync_native edge-case tests for wrapped SOL account closures.",
-        "Published updated Rust crate releases for spl-token-interface and client bindings.",
-        "Expanded mobile deep-link transaction signing examples for Seeker hardware."
+        "Launched anzSOL liquid staking token backed by community validator infrastructure.",
+        "Funding Hackaroo hackathon tracks and regional developer workshops across AU & NZ.",
+        "Expanding DeFi liquidity and routing integrations across Solana DEX aggregators."
       ],
-      "commits30d": 29,
-      "releases30d": 3
+      "commits30d": 14,
+      "releases30d": 2
     }
   },
   {

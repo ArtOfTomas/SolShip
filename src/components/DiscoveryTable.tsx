@@ -121,21 +121,35 @@ export function DiscoveryTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[780px] border-collapse text-left">
+    <div className="rounded-xl border border-zinc-800 bg-zinc-950">
+      <div className="overflow-x-auto lg:overflow-visible">
+        <table className="w-full min-w-[780px] border-separate border-spacing-0 text-left">
           <thead>
-            <tr className="border-b border-zinc-800 bg-zinc-900/50 text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
-              <th className="py-3 pr-4 pl-4 sm:pl-5">Startup</th>
-              <th className="px-4 py-3 text-right">Live Price &amp; 24h %</th>
-              <th className="px-4 py-3 text-right">FDV / 24h Vol</th>
-              <th className="px-4 py-3">Shipping Status</th>
-              <th className="py-3 pr-4 pl-4 text-right sm:pr-5">Action</th>
+            <tr className="text-[11px] font-medium tracking-wider text-zinc-400 uppercase">
+              <th className="rounded-tl-xl border-b border-zinc-800 bg-zinc-900 py-3 pr-4 pl-4 whitespace-nowrap sm:pl-5 lg:sticky lg:top-16 lg:z-20">
+                Startup
+              </th>
+              <th className="border-b border-zinc-800 bg-zinc-900 px-4 py-3 text-right whitespace-nowrap lg:sticky lg:top-16 lg:z-20">
+                Live Price &amp; 24h %
+              </th>
+              <th className="border-b border-zinc-800 bg-zinc-900 px-4 py-3 text-right whitespace-nowrap lg:sticky lg:top-16 lg:z-20">
+                FDV / 24h Vol
+              </th>
+              <th className="border-b border-zinc-800 bg-zinc-900 px-4 py-3 whitespace-nowrap lg:sticky lg:top-16 lg:z-20">
+                Shipping Status
+              </th>
+              <th className="rounded-tr-xl border-b border-zinc-800 bg-zinc-900 py-3 pr-4 pl-4 text-right whitespace-nowrap sm:pr-5 lg:sticky lg:top-16 lg:z-20">
+                Action
+              </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-zinc-800/80">
-            {startups.map((startup) => {
+          <tbody>
+            {startups.map((startup, index) => {
+              const isLastRow = index === startups.length - 1
+              const cellBorderClass = isLastRow
+                ? ''
+                : 'border-b border-zinc-800/80'
               const token = startup.tokenAddress
                 ? marketData[startup.tokenAddress]
                 : undefined
@@ -167,7 +181,9 @@ export function DiscoveryTable({
                   }`}
                 >
                   {/* Startup column */}
-                  <td className="py-4 pr-4 pl-4 align-middle sm:pl-5">
+                  <td
+                    className={`py-4 pr-4 pl-4 align-middle sm:pl-5 ${cellBorderClass} ${isLastRow ? 'rounded-bl-xl' : ''}`}
+                  >
                     <div className="flex items-start gap-3">
                       <StartupAvatar
                         name={startup.name}
@@ -216,7 +232,9 @@ export function DiscoveryTable({
                   </td>
 
                   {/* Live Price & 24h % column */}
-                  <td className="px-4 py-4 text-right align-middle">
+                  <td
+                    className={`px-4 py-4 text-right align-middle ${cellBorderClass}`}
+                  >
                     {!hasToken ? (
                       <div className="flex flex-col items-end">
                         <span className="font-mono text-xs text-zinc-500">
@@ -274,7 +292,9 @@ export function DiscoveryTable({
                   </td>
 
                   {/* FDV / 24h Vol column */}
-                  <td className="px-4 py-4 text-right align-middle">
+                  <td
+                    className={`px-4 py-4 text-right align-middle ${cellBorderClass}`}
+                  >
                     {!hasToken ? (
                       <div className="flex flex-col items-end font-mono text-xs text-zinc-600">
                         <span>—</span>
@@ -300,7 +320,7 @@ export function DiscoveryTable({
                   </td>
 
                   {/* Shipping Status column */}
-                  <td className="px-4 py-4 align-middle">
+                  <td className={`px-4 py-4 align-middle ${cellBorderClass}`}>
                     <div className="flex flex-col items-start gap-1.5">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${statusStyle.badge}`}
@@ -318,7 +338,9 @@ export function DiscoveryTable({
                   </td>
 
                   {/* Action column */}
-                  <td className="py-4 pr-4 pl-4 text-right align-middle sm:pr-5">
+                  <td
+                    className={`py-4 pr-4 pl-4 text-right align-middle sm:pr-5 ${cellBorderClass} ${isLastRow ? 'rounded-br-xl' : ''}`}
+                  >
                     <button
                       type="button"
                       onClick={(event) => {
