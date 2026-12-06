@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react'
 import { DiscoveryTable } from './components/DiscoveryTable'
+import { SpotlightStrip } from './components/SpotlightStrip'
 import { StartupDossierDrawer } from './components/StartupDossierDrawer'
 import startupsJson from './data/startups.json'
 import {
@@ -562,8 +563,18 @@ export function App() {
           </div>
         )}
 
+        {/* Price vs. Shipping Top-3 Spotlight Strip */}
+        <SpotlightStrip
+          startups={STARTUPS}
+          marketData={marketData}
+          isLoadingMarket={isLoadingMarket}
+          githubActivity={githubActivity}
+          isLoadingGithub={isLoadingGithub}
+          onSelectStartup={handleSelectStartup}
+        />
+
         {/* Filter Pills + Search Toolbar */}
-        <section className="mt-5 mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <section className="mt-6 mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div
             className="flex flex-wrap items-center gap-1.5"
             role="tablist"
@@ -639,8 +650,45 @@ export function App() {
         />
       </main>
 
-      {/* Footer with subtle 'Built by Exponential' badge */}
+      {/* Methodology Footer + 'Built by Exponential' bar */}
       <footer className="mt-auto border-t border-zinc-800/80 bg-zinc-950">
+        {/* 3-Column 'Read With Care' Methodology */}
+        <div className="border-b border-zinc-800/80">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-7 sm:px-6 md:grid-cols-3">
+            <div>
+              <h2 className="font-mono text-[10px] font-semibold tracking-wider text-zinc-300 uppercase">
+                Market Telemetry
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-zinc-500">
+                Live SPL pool prices, FDV, volume, and top-10 holder
+                concentration via CoinGecko Analyst+ API.
+              </p>
+            </div>
+
+            <div>
+              <h2 className="font-mono text-[10px] font-semibold tracking-wider text-zinc-300 uppercase">
+                Shipping Velocity
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-zinc-500">
+                Rolling 30-day public commit counts and push recency pulled live
+                from each project&rsquo;s public GitHub organization.
+              </p>
+            </div>
+
+            <div>
+              <h2 className="font-mono text-[10px] font-semibold tracking-wider text-amber-400/90 uppercase">
+                Read With Care
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-zinc-500">
+                Private repositories are not visible on public GitHub. A Quiet /
+                Private or Ghost Repo flag indicates no public commits in 30+
+                days, not necessarily an inactive team. Not investment advice.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Built by Exponential bar */}
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-zinc-500 sm:flex-row sm:px-6">
           <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-500">
             <span>SOLSHIP TERMINAL</span>
@@ -660,10 +708,13 @@ export function App() {
       <StartupDossierDrawer
         key={selectedStartup?.id ?? 'closed'}
         startup={selectedStartup}
+        allStartups={STARTUPS}
         marketData={selectedMarketData}
+        allMarketData={marketData}
         isLoadingMarket={isLoadingMarket}
         marketError={marketError}
         githubActivity={selectedGithubActivity}
+        allGithubActivity={githubActivity}
         isLoadingGithub={isLoadingGithub}
         githubError={githubError}
         holdersState={selectedHoldersState}
@@ -672,6 +723,7 @@ export function App() {
             ? () => loadTokenHolders(selectedStartup.tokenAddress!, true)
             : undefined
         }
+        onSelectStartup={handleSelectStartup}
         onClose={() => setSelectedStartupId(null)}
       />
     </div>

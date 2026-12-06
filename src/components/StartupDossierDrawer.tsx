@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   Activity,
+  ArrowUpRight,
   BadgeCheck,
   Check,
   Copy,
@@ -17,6 +18,7 @@ import {
   TrendingDown,
   TrendingUp,
   UserCheck,
+  Users,
   X,
 } from 'lucide-react'
 import {
@@ -28,7 +30,12 @@ import {
 import {
   computeDivergenceSignal,
   formatRelativeTime,
+  isWithinDays,
 } from '../lib/github'
+import {
+  computeDivergenceHeadline,
+  findCategoryPeers,
+} from '../lib/research'
 import type {
   GitHubOrgActivity,
   LiveTokenMarketData,
@@ -40,14 +47,18 @@ import { DivergenceBadge } from './DivergenceBadge'
 
 interface StartupDossierDrawerProps {
   startup: Startup | null
+  allStartups: Startup[]
   marketData?: LiveTokenMarketData
+  allMarketData: Record<string, LiveTokenMarketData>
   isLoadingMarket: boolean
   marketError: string | null
   githubActivity?: GitHubOrgActivity
+  allGithubActivity: Record<string, GitHubOrgActivity>
   isLoadingGithub: boolean
   githubError: string | null
   holdersState?: TokenHoldersCacheEntry
   onRetryHolders?: () => void
+  onSelectStartup: (startup: Startup) => void
   onClose: () => void
 }
 
@@ -83,14 +94,18 @@ function getConcentrationMeta(top10Pct: number): {
 
 export function StartupDossierDrawer({
   startup,
+  allStartups,
   marketData,
+  allMarketData,
   isLoadingMarket,
   marketError,
   githubActivity,
+  allGithubActivity,
   isLoadingGithub,
   githubError,
   holdersState,
   onRetryHolders,
+  onSelectStartup,
   onClose,
 }: StartupDossierDrawerProps) {
   const [copiedAddress, setCopiedAddress] = useState(false)
@@ -134,6 +149,12 @@ export function StartupDossierDrawer({
     marketData,
     githubActivity,
   })
+  const divergenceHeadline = computeDivergenceHeadline({
+    startup,
+    marketData,
+    githubActivity,
+  })
+  const categoryPeers = findCategoryPeers(startup, allStartups)
   const displayedRepoSlug =
     hasLiveGithub && githubActivity.topRepoName && startup.githubOrg
       ? `${startup.githubOrg}/${githubActivity.topRepoName}`
@@ -311,6 +332,33 @@ export function StartupDossierDrawer({
 
         {/* Scrollable body */}
         <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+          {/* 4-Word Divergence Headline */}
+          <section className="rounded-xl border border-zinc-800/90 bg-zinc-900/50 px-4 py-3.5">
+            <p className="font-mono text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
+              Price vs. Shipping Verdict
+            </p>
+            {isLoadingGithub || (hasToken && isLoadingMarket) ? (
+              <div className="mt-2 space-y-2">
+                <div className="h-6 w-56 animate-pulse rounded bg-zinc-800" />
+                <div className="h-3.5 w-72 animate-pulse rounded bg-zinc-800/70" />
+              </div>
+            ) : (
+              <>
+                <p className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">
+                  <span className={divergenceHeadline.part1Class}>
+                    {divergenceHeadline.part1Text}
+                  </span>{' '}
+                  <span className={divergenceHeadline.part2Class}>
+                    {divergenceHeadline.part2Text}
+                  </span>
+                </p>
+                <p className="mt-1 text-xs text-zinc-400">
+                  {divergenceHeadline.subtitle}
+                </p>
+              </>
+            )}
+          </section>
+
           {/* Card 1: Live CoinGecko Market Snapshot */}
           <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
             <div className="flex items-center justify-between gap-2">
@@ -862,6 +910,154 @@ export function StartupDossierDrawer({
               ))}
             </div>
           </section>
+
+          {/* Card 5: Category Peers Comps Card */}
+          {categoryPeers.rows.length > 1 && (
+            <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Users className="h-4 w-4 text-zinc-300" />
+                  <h3 className="text-xs font-semibold tracking-wider text-zinc-200 uppercase">
+                    Category Peers{' '}
+                    <span className="text-zinc-600">·</span>{' '}
+                    <span className="text-zinc-400">Same Window</span>
+                  </h3>
+                </div>
+                {categoryPeers.primaryCategory && (
+                  <span className="rounded border border-zinc-800 bg-zinc-950 px-2 py-0.5 font-mono text-[10px] text-zinc-400">
+                    {categoryPeers.primaryCategory} cohort
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-3 overflow-hidden rounded-lg border border-zinc-800/80 bg-zinc-950">
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-zinc-800/80 bg-zinc-900/50 font-mono text-[10px] font-medium tracking-wider text-zinc-500 uppercase">
+                        <th className="py-2 pr-2 pl-3 whitespace-nowrap">
+                          Project
+                        </th>
+                        <th className="px-2 py-2 text-right whitespace-nowrap">
+                          24h %
+                        </th>
+                        <th className="px-2 py-2 text-right whitespace-nowrap">
+                          FDV
+                        </th>
+                        <th className="py-2 pr-3 pl-2 text-right whitespace-nowrap">
+                          30d Commits
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-800/70">
+                      {categoryPeers.rows.map((peer) => {
+                        const isCurrent = peer.id === startup.id
+                        const peerToken = peer.tokenAddress
+                          ? allMarketData[peer.tokenAddress]
+                          : undefined
+                        const peerGithub = peer.githubOrg
+                          ? allGithubActivity[peer.githubOrg]
+                          : undefined
+                        const peerChange = peerToken?.priceChange24h ?? null
+                        const peerIsPos = peerChange !== null && peerChange >= 0
+                        const peerIsNeg = peerChange !== null && peerChange < 0
+
+                        const peerCommitsLabel =
+                          peerGithub?.status === 'ok'
+                            ? peerGithub.commits30d >= 1
+                              ? `${peerGithub.commits30d}`
+                              : peerGithub.lastPushAt &&
+                                  isWithinDays(peerGithub.lastPushAt, 14)
+                                ? `Push ${formatRelativeTime(peerGithub.lastPushAt)}`
+                                : '0'
+                            : peerGithub?.status === 'not_found' ||
+                                !peer.githubOrg
+                              ? '—'
+                              : `${peer.shippingDigest.commits30d}`
+
+                        return (
+                          <tr
+                            key={peer.id}
+                            onClick={
+                              isCurrent
+                                ? undefined
+                                : () => onSelectStartup(peer)
+                            }
+                            className={
+                              isCurrent
+                                ? 'bg-emerald-500/[0.08]'
+                                : 'group cursor-pointer transition-colors hover:bg-zinc-900/70'
+                            }
+                          >
+                            <td className="py-2.5 pr-2 pl-3 text-xs">
+                              <div className="flex items-center gap-1.5">
+                                <span
+                                  className={`truncate font-medium ${
+                                    isCurrent
+                                      ? 'text-emerald-200'
+                                      : 'text-zinc-200 group-hover:text-white'
+                                  }`}
+                                >
+                                  {peer.name}
+                                </span>
+                                {isCurrent ? (
+                                  <span className="shrink-0 rounded border border-emerald-500/30 bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-emerald-300 uppercase">
+                                    Viewing
+                                  </span>
+                                ) : (
+                                  <ArrowUpRight className="h-3 w-3 shrink-0 text-zinc-600 transition group-hover:text-emerald-400" />
+                                )}
+                              </div>
+                            </td>
+
+                            <td className="px-2 py-2.5 text-right font-mono text-[11px] whitespace-nowrap tabular-nums">
+                              {!peer.tokenAddress ? (
+                                <span className="text-zinc-600">Pre-token</span>
+                              ) : peerChange !== null ? (
+                                <span
+                                  className={
+                                    peerIsNeg
+                                      ? 'text-rose-400'
+                                      : peerIsPos
+                                        ? 'text-emerald-400'
+                                        : 'text-zinc-400'
+                                  }
+                                >
+                                  {formatPercentChange(peerChange)}
+                                </span>
+                              ) : (
+                                <span className="text-zinc-600">—</span>
+                              )}
+                            </td>
+
+                            <td className="px-2 py-2.5 text-right font-mono text-[11px] whitespace-nowrap text-zinc-300 tabular-nums">
+                              {peer.tokenAddress
+                                ? formatCompactUsd(peerToken?.fdvUsd)
+                                : '—'}
+                            </td>
+
+                            <td className="py-2.5 pr-3 pl-2 text-right font-mono text-[11px] whitespace-nowrap tabular-nums">
+                              <span
+                                className={
+                                  peerGithub?.status === 'ok' &&
+                                  (peerGithub.commits30d >= 1 ||
+                                    isWithinDays(peerGithub.lastPushAt, 14))
+                                    ? 'text-emerald-400'
+                                    : 'text-zinc-500'
+                                }
+                              >
+                                {peerCommitsLabel}
+                              </span>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          )}
         </div>
 
         {/* Sticky Footer with Claim / Verify Profile */}
