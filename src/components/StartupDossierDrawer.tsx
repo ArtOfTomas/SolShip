@@ -191,7 +191,7 @@ export function StartupDossierDrawer({
       {/* Slide-over panel */}
       <aside className="relative z-10 flex h-full w-full max-w-xl flex-col border-l border-zinc-800 bg-zinc-950 shadow-2xl">
         {/* Header */}
-        <header className="flex items-start justify-between gap-4 border-b border-zinc-800 px-6 py-5">
+        <header className="relative z-30 flex items-start justify-between gap-4 border-b border-zinc-800 bg-zinc-950 px-6 py-5">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2
@@ -286,26 +286,28 @@ export function StartupDossierDrawer({
           >
             <X className="h-4 w-4" />
           </button>
-        </header>
 
-        {/* Pinned toggleable Ask Shippy panel (hidden by default) */}
-        <div
-          className={
-            isShippyOpen
-              ? 'max-h-[55vh] shrink-0 overflow-y-auto border-b border-emerald-500/25 bg-zinc-950/95 px-6 py-4 shadow-lg'
-              : 'hidden'
-          }
-        >
-          <AskShippyCard
-            startup={startup}
-            marketData={marketData}
-            holdersData={
-              holdersState?.status === 'success' ? holdersState.data : undefined
+          {/* Anchored dropdown overlay for Ask Shippy (hidden by default) */}
+          <div
+            className={
+              isShippyOpen
+                ? 'absolute top-full right-0 left-0 z-30 max-h-[70vh] overflow-y-auto border-b border-emerald-500/30 bg-zinc-950/95 p-5 shadow-2xl backdrop-blur-md'
+                : 'hidden'
             }
-            githubData={githubActivity}
-            onClose={() => setIsShippyOpen(false)}
-          />
-        </div>
+          >
+            <AskShippyCard
+              startup={startup}
+              marketData={marketData}
+              holdersData={
+                holdersState?.status === 'success'
+                  ? holdersState.data
+                  : undefined
+              }
+              githubData={githubActivity}
+              onClose={() => setIsShippyOpen(false)}
+            />
+          </div>
+        </header>
 
         {/* Scrollable body */}
         <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">

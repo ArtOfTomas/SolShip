@@ -236,9 +236,9 @@ export function AskShippyCard({
 
       {/* Rendered bullet-point response */}
       {!isLoading && !error && reply && (
-        <div className="mt-3 rounded-lg border border-zinc-800/90 bg-zinc-950 p-3.5">
+        <div className="mt-3 rounded-lg border border-zinc-800/90 bg-zinc-950 p-4 pb-5">
           {activePromptLabel && (
-            <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-zinc-800/80 pb-2">
+            <div className="mb-3 flex items-center justify-between gap-2 border-b border-zinc-800/80 pb-2">
               <span className="truncate font-mono text-[10px] tracking-wider text-zinc-400 uppercase">
                 {activePromptLabel}
               </span>
@@ -249,7 +249,7 @@ export function AskShippyCard({
           )}
 
           {bulletLines.length > 0 ? (
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
               {bulletLines.map((line, index) => (
                 <li
                   key={`${index}-${line.slice(0, 16)}`}
